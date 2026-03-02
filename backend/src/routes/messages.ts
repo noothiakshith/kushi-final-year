@@ -40,6 +40,31 @@ router.get('/:groupId', authenticate, async (req: AuthRequest, res: Response) =>
     }
 });
 
+// Get all files for a group
+router.get('/:groupId/files', authenticate, async (req: AuthRequest, res: Response) => {
+    try {
+        const groupId = req.params.groupId as string;
+        const files = await prisma.message.findMany({
+            where: {
+                groupId,
+                fileUrl: { not: null }
+            },
+            orderBy: { createdAt: 'desc' },
+            select: {
+                id: true,
+                fileUrl: true,
+                content: true,
+                createdAt: true,
+                sender: { select: { username: true } }
+            }
+        });
+        res.json(files);
+    } catch (err) {
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
+
 function chunkText(text: string, chunkSize = 1000): string[] {
     const chunks = [];
     let currentChunk = '';

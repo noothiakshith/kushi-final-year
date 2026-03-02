@@ -8,6 +8,7 @@ import path from 'path';
 import authRoutes from './routes/auth';
 import groupRoutes from './routes/groups';
 import messageRoutes from './routes/messages';
+import notesRoutes from './routes/notes';
 import prisma from './utils/prisma';
 import jwt from 'jsonwebtoken';
 
@@ -25,6 +26,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../../uploads')));
 app.use('/api/auth', authRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/notes', notesRoutes);
 
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
 
@@ -55,9 +57,22 @@ io.on('connection', (socket) => {
         console.log(`User ${socket.data.user.username} left group ${groupId}`);
     });
 
+    socket.on('updateNote', async (data: { groupId: string; content: string }) => {
+        const { groupId, content } = data;
+        try {
+            await prisma.note.upsert({
+                where: { groupId },
+                update: { content },
+                create: { groupId, content }
+            });
+            socket.to(groupId).emit('noteUpdated', { content });
+        } catch (err) {
+            console.error('Error updating note:', err);
+        }
+    });
+
     socket.on('sendMessage', async (data: { groupId: string; content: string; fileUrl?: string }) => {
         const { groupId, content, fileUrl } = data;
-
         try {
             const message = await prisma.message.create({
                 data: {

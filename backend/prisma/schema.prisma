@@ -29,6 +29,7 @@ model Group {
   members     User[]    @relation("GroupMembers")
   messages    Message[]
   documents   DocumentChunk[]
+  note        Note?
 }
 
 model Message {
@@ -53,5 +54,14 @@ model DocumentChunk {
   createdAt DateTime @default(now())
 
   groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+}
+model Note {
+  id        String   @id @default(uuid())
+  content   String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  groupId   String   @unique
   group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
 }

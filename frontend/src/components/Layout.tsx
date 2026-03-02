@@ -24,12 +24,13 @@ export default function Layout() {
         try {
             const res = await axios.get('http://localhost:5001/api/groups');
             setGroups(res.data);
-        } catch (err) {
+        } catch {
             console.error('Failed to load groups');
         }
     };
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchGroups();
     }, []);
 
@@ -41,24 +42,19 @@ export default function Layout() {
                 name: newGroupName,
                 description: newGroupDesc
             });
-            // navigate will trigger Layout's useEffect on the new group id context if relevant, 
-            // but the sidebar fetch is global. To avoid duplicates appearing before a fresh fetch,
-            // we remove the manual local state update here since fetchGroups handles it on Mount/Refresh.
             await fetchGroups();
             setIsCreating(false);
             setNewGroupName('');
             setNewGroupDesc('');
             navigate(`/c/${res.data.id}`);
-        } catch (err) {
+        } catch {
             console.error('Failed to create group');
         }
     };
 
     return (
         <div className="flex h-screen bg-slate-950 text-slate-200 overflow-hidden font-sans">
-            {/* Sidebar */}
             <div className="w-72 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 flex-none relative z-10 transition-transform shadow-2xl overflow-y-auto">
-                {/* Header */}
                 <div className="p-4 border-b border-slate-800/50 bg-slate-900/90 sticky top-0 backdrop-blur-md z-10">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-500/10 flex items-center justify-center rounded-xl shadow-[0_0_15px_rgba(59,130,246,0.15)] ring-1 ring-blue-500/30">
@@ -71,7 +67,6 @@ export default function Layout() {
                     </div>
                 </div>
 
-                {/* Groups List */}
                 <div className="flex-1 overflow-y-auto p-3 space-y-1">
                     <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 px-2 mt-2">
                         Channels
@@ -97,7 +92,6 @@ export default function Layout() {
                     })}
                 </div>
 
-                {/* Create Group Form or Button */}
                 <div className="p-4 border-t border-slate-800/50 bg-slate-900/50 sticky bottom-0">
                     {isCreating ? (
                         <form onSubmit={handleCreateGroup} className="space-y-3 bg-slate-800/80 p-4 rounded-xl ring-1 ring-slate-700 shadow-xl">
@@ -158,7 +152,6 @@ export default function Layout() {
                 </div>
             </div>
 
-            {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0 bg-slate-950 relative shadow-[-10px_0_30px_rgba(0,0,0,0.5)] z-0">
                 <Outlet />
             </div>
