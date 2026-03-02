@@ -84,4 +84,20 @@ router.get('/:groupId', authenticate, async (req: AuthRequest, res: Response) =>
     }
 });
 
+// Delete a group
+router.delete('/:groupId', authenticate, async (req: AuthRequest, res: Response) => {
+    try {
+        const groupId = req.params.groupId as string;
+
+        await prisma.group.delete({
+            where: { id: groupId }
+        });
+
+        res.json({ message: 'Group deleted successfully' });
+    } catch (err) {
+        console.error('Delete group error:', err);
+        res.status(500).json({ error: 'Failed to delete group' });
+    }
+});
+
 export default router;

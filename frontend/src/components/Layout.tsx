@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { Bot, LogOut, Plus, Hash } from 'lucide-react';
+import { Bot, LogOut, Plus, Hash, Trash2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface Group {
@@ -52,6 +52,24 @@ export default function Layout() {
         }
     };
 
+    const handleDeleteGroup = async (e: React.MouseEvent, id: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!window.confirm('Are you sure you want to delete this group? All messages and materials will be permanently removed.')) return;
+
+        try {
+            await axios.delete(`http://localhost:5001/api/groups/${id}`);
+            await fetchGroups();
+            if (groupId === id) {
+                navigate('/');
+            }
+        } catch {
+            console.error('Failed to delete group');
+            alert('Failed to delete group. Please try again.');
+        }
+    };
+
     return (
         <div className="flex h-screen bg-slate-950 text-slate-200 overflow-hidden font-sans">
             <div className="w-72 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 flex-none relative z-10 transition-transform shadow-2xl overflow-y-auto">
@@ -86,7 +104,14 @@ export default function Layout() {
                                 )}
                             >
                                 <Hash className={cn("w-4 h-4", isActive ? "text-slate-300" : "text-slate-500 group-hover:text-slate-400")} />
-                                <span className="truncate">{g.name}</span>
+                                <span className="truncate flex-1">{g.name}</span>
+                                <button
+                                    onClick={(e) => handleDeleteGroup(e, g.id)}
+                                    className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-400 transition-all rounded"
+                                    title="Delete Group"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                             </Link>
                         )
                     })}
