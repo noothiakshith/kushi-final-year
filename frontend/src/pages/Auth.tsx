@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Bot, User, Lock, Mail, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -15,6 +15,9 @@ export default function Auth() {
 
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const inviteGroupId = searchParams.get('invite');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -29,7 +32,21 @@ export default function Auth() {
 
             if (isLogin) {
                 login(res.data.token, res.data.user);
-                navigate('/');
+
+                // If there's an invite link, join the group automatically
+                if (inviteGroupId) {
+                    try {
+                        await axios.post(`http://localhost:5001/api/groups/${inviteGroupId}/join`, {}, {
+                            headers: { Authorization: `Bearer ${res.data.token}` }
+                        });
+                        navigate(`/c/${inviteGroupId}`);
+                    } catch (joinErr) {
+                        console.error('Failed to auto-join group:', joinErr);
+                        navigate('/');
+                    }
+                } else {
+                    navigate('/');
+                }
             } else {
                 // Automatically switch to login upon successful signup
                 setIsLogin(true);
@@ -57,6 +74,12 @@ export default function Auth() {
                     <h1 className="text-3xl font-bold text-white tracking-tight">Kushi Study Groups</h1>
                     <p className="text-slate-400 mt-2 text-sm text-center">Collaborate, share materials, and learn with AI.</p>
                 </div>
+
+                {inviteGroupId && (
+                    <div className="mb-6 p-4 rounded-xl text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 text-center animate-pulse">
+                        YOU'VE BEEN INVITED TO JOIN A STUDY GROUP!
+                    </div>
+                )}
 
                 {error && (
                     <div className={cn("mb-6 p-4 rounded-xl text-sm font-medium", isLogin && error.includes('successful') ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-red-500/10 text-red-400 border border-red-500/20")}>

@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
-import { Bot, Send, Paperclip, Loader2, ArrowLeft, FileText } from 'lucide-react';
+import { Bot, Send, Paperclip, Loader2, ArrowLeft, FileText, Share2, Check } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface Message {
@@ -30,6 +30,7 @@ export default function Chat() {
     const [input, setInput] = useState('');
     const [file, setFile] = useState<File | null>(null);
     const [isAskingBot, setIsAskingBot] = useState(false);
+    const [copied, setCopied] = useState(false);
 
 
     const endRef = useRef<HTMLDivElement>(null);
@@ -111,6 +112,26 @@ export default function Chat() {
                     {groupInfo?.description && (
                         <p className="text-sm text-slate-400 truncate mt-0.5">{groupInfo.description}</p>
                     )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => {
+                            const inviteLink = `${window.location.origin}/login?invite=${groupId}`;
+                            navigator.clipboard.writeText(inviteLink);
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 2000);
+                        }}
+                        className={cn(
+                            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border",
+                            copied
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                : "bg-blue-500/10 border-blue-500/30 text-blue-400 hover:bg-blue-500/20"
+                        )}
+                    >
+                        {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                        {copied ? 'Copied' : 'Invite Friend'}
+                    </button>
                 </div>
             </div>
 
