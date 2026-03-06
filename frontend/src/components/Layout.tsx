@@ -79,7 +79,7 @@ export default function Layout() {
                             <Bot className="w-6 h-6 text-blue-400" />
                         </div>
                         <div>
-                            <h1 className="font-semibold text-slate-100 tracking-tight leading-none">Study Groups</h1>
+                            <h1 className="font-semibold text-slate-100 tracking-tight leading-none">Study Sync Chat</h1>
                             <p className="text-xs text-slate-400 mt-1 font-medium">{user?.username}</p>
                         </div>
                     </div>

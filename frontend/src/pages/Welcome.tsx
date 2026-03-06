@@ -10,7 +10,7 @@ export default function Welcome() {
                 <div className="w-24 h-24 mb-6 rounded-3xl bg-blue-500/10 flex items-center justify-center shadow-[0_0_30px_rgba(59,130,246,0.2)] border border-blue-500/20 group">
                     <Bot className="w-12 h-12 text-blue-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500" />
                 </div>
-                <h2 className="text-3xl font-bold text-white mb-3">Welcome to Kushi!</h2>
+                <h2 className="text-3xl font-bold text-white mb-3">Welcome to Study Sync Chat!</h2>
                 <p className="text-slate-400 text-base leading-relaxed mb-8">
                     Select a study group from the sidebar to start chatting, or create a new one to invite your friends.
                     Upload study materials to power the AI bot with context!
